@@ -1,0 +1,44 @@
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model GlobalPolicy {
+  id               String   @id @default(uuid())
+  region           String   
+  notificationType String   
+  channel          String   
+  createdAt        DateTime @default(now())
+
+  @@unique([region, notificationType, channel])
+}
+
+model DefaultPreference {
+  id               String   @id @default(uuid())
+  notificationType String   
+  channel          String   
+  isEnabled        Boolean
+  createdAt        DateTime @default(now())
+
+  @@unique([notificationType, channel])
+}
+
+model UserPreference {
+  userId          String   @id 
+  channelsMap     Json     @default("{}") 
+  quietHoursStart String? 
+  quietHoursEnd   String? 
+  timezone        String   @default("UTC") 
+  updatedAt       DateTime @updatedAt
+}
+
+model IdempotencyKey {
+  key          String   @id
+  responseBody Json
+  statusCode   Int
+  createdAt    DateTime @default(now())
+}
